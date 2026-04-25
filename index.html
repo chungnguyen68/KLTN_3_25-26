@@ -1,234 +1,334 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Cyber Thesis Command Center</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Cyber Thesis Command Center - PGS.TS Nguyễn Hoàng Chung</title>
+    <!-- Chart.js & Date Adapter -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-<style>
-body{
-    margin:0;
-    font-family: Consolas, monospace;
-    background: black;
-    color:#00ff88;
-    overflow: hidden;
-}
+    <style>
+        :root {
+            --neon-green: #00ff88;
+            --cyber-blue: #00d9ff;
+            --warning-orange: #ffaa00;
+            --critical-red: #ff3366;
+            --dark-bg: #050505;
+            --glow-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+            --card-bg: rgba(0, 20, 10, 0.9);
+        }
 
-/* ===== MATRIX BACKGROUND ===== */
-canvas#matrix{
-    position: fixed;
-    top:0;
-    left:0;
-    z-index:-1;
-}
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Consolas', monospace;
+            background-color: var(--dark-bg);
+            color: var(--neon-green);
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
 
-/* ===== TITLE ===== */
-h1{
-    text-align: center;
-    padding:15px;
-    text-shadow:0 0 20px #00ff88;
-}
+        #matrix {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.2;
+        }
 
-/* ===== COUNTDOWN ===== */
-#countdown{
-    text-align: center;
-    font-size:20px;
-    margin-bottom:10px;
-}
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            z-index: 1;
+        }
 
-/* ===== PROGRESS ===== */
-.progress-container{
-    width:80%;
-    margin:15px auto;
-    background:#002b2b;
-    border-radius:20px;
-    overflow: hidden;
-    box-shadow:0 0 20px #00ff88;
-}
-.progress-bar{
-    height:20px;
-    width:0%;
-    background:linear-gradient(90deg,#00ff88,#00ffaa);
-    animation:pulse 1.5s infinite alternate;
-}
-@keyframes pulse{
-    from{filter:brightness(1);}
-    to{filter:brightness(1.8);}
-}
+        header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 2px solid var(--neon-green);
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--glow-shadow);
+        }
 
-/* ===== KPI DASHBOARD ===== */
-.kpi-container{
-    display: flex;
-    justify-content: center;
-    gap:20px;
-    margin:15px;
-}
-.kpi{
-    padding:10px 20px;
-    border:1px solid #00ff88;
-    border-radius:10px;
-    box-shadow:0 0 15px #00ff88;
-    text-align: center;
-}
+        h1 {
+            font-size: 2rem;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px var(--neon-green);
+        }
 
-/* ===== RADAR ===== */
-.radar{
-    position: fixed;
-    right:30px;
-    bottom:30px;
-    width:150px;
-    height:150px;
-    border-radius:50%;
-    border:2px solid #00ff88;
-    animation:rotate 4s linear infinite;
-    box-shadow:0 0 20px #00ff88;
-}
-@keyframes rotate{
-    from{transform:rotate(0deg);}
-    to{transform:rotate(360deg);}
-}
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 20px;
+        }
 
-/* ===== GANTT ===== */
-#ganttChart{
-    background:rgba(0,255,136,0.05);
-    border-radius:20px;
-    padding:20px;
-    box-shadow:0 0 30px rgba(0,255,136,0.5);
-}
-</style>
+        @media (max-width: 1100px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--neon-green);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--glow-shadow);
+            position: relative;
+        }
+
+        /* Legend for Gantt */
+        .chart-legend {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 0.8rem;
+            justify-content: center;
+        }
+        .legend-item { display: flex; align-items: center; gap: 5px; }
+        .dot { width: 12px; height: 12px; border-radius: 2px; }
+
+        #countdown-timer {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 15px;
+            border: 1px solid var(--neon-green);
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .progress-bg {
+            background: #002200;
+            height: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--neon-green);
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--neon-green);
+            width: 0%;
+            box-shadow: 0 0 10px var(--neon-green);
+            transition: width 1s ease;
+        }
+
+        .task-list {
+            max-height: 400px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+        }
+        .task-item {
+            padding: 8px;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+            display: flex;
+            justify-content: space-between;
+        }
+        .task-item.active { background: rgba(0, 255, 136, 0.15); font-weight: bold; }
+        .task-item.done { color: #666; }
+
+        .chart-wrapper {
+            height: 650px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 8px;
+            padding: 10px;
+        }
+    </style>
 </head>
-
 <body>
 
-<canvas id="matrix"></canvas>
+    <canvas id="matrix"></canvas>
 
-<h1>AI CYBER THESIS COMMAND CENTER 2026</h1>
+    <header>
+        <h1>AI THESIS COMMAND CENTER 2026</h1>
+        <div style="font-size: 0.9rem; opacity: 0.8;">Hệ thống Giám sát KLTN - PGS.TS Nguyễn Hoàng Chung</div>
+    </header>
 
-<div id="countdown"></div>
+    <div class="container">
+        <div class="dashboard-grid">
+            <!-- Cột trái: Trạng thái & Danh sách -->
+            <div class="sidebar">
+                <div class="card">
+                    <h3 style="margin-top:0"><i data-lucide="activity"></i> THỜI GIAN THỰC</h3>
+                    <div id="countdown-timer">00:00:00:00</div>
+                    
+                    <div style="display:flex; justify-content:space-between; font-size:0.8rem">
+                        <span>TIẾN ĐỘ TỔNG THỂ</span>
+                        <span id="prog-val">0%</span>
+                    </div>
+                    <div class="progress-bg"><div class="progress-fill" id="prog-bar"></div></div>
 
-<div class="progress-container">
-    <div class="progress-bar" id="progressBar"></div>
-</div>
+                    <h4 style="border-bottom: 1px solid var(--neon-green); padding-bottom: 5px; margin-top:20px">
+                        <i data-lucide="list-checks"></i> CHI TIẾT CÔNG VIỆC
+                    </h4>
+                    <div class="task-list" id="task-list-ui"></div>
+                </div>
+            </div>
 
-<div class="kpi-container">
-    <div class="kpi">Drafts: <span id="draftCount">0</span>/5</div>
-    <div class="kpi">Tiến độ: <span id="progressPercent">0%</span></div>
-</div>
+            <!-- Cột phải: Sơ đồ Gantt -->
+            <div class="main">
+                <div class="card">
+                    <div class="chart-legend">
+                        <div class="legend-item"><div class="dot" style="background: var(--neon-green)"></div> Sinh viên nộp Draft</div>
+                        <div class="legend-item"><div class="dot" style="background: var(--cyber-blue)"></div> GVHD phản hồi/Sửa bài</div>
+                        <div class="legend-item"><div class="dot" style="background: var(--warning-orange)"></div> Thủ tục/Turnitin</div>
+                        <div class="legend-item"><div class="dot" style="background: var(--critical-red)"></div> Deadline nộp quyển</div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="ganttChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<canvas id="ganttChart"></canvas>
+    <script>
+        lucide.createIcons();
 
-<div class="radar"></div>
+        // --- DỮ LIỆU NHIỆM VỤ CHI TIẾT ---
+        const taskData = [
+            { label: "Draft 1: Nộp GVHD", start: "2026-04-28", end: "2026-04-28", type: 'student' },
+            { label: "GVHD: Sửa Draft 1", start: "2026-04-29", end: "2026-05-02", type: 'teacher' },
+            { label: "Draft 2: Nộp GVHD", start: "2026-05-05", end: "2026-05-05", type: 'student' },
+            { label: "GVHD: Sửa Draft 2", start: "2026-05-06", end: "2026-05-09", type: 'teacher' },
+            { label: "Draft 3: Nộp GVHD", start: "2026-05-15", end: "2026-05-15", type: 'student' },
+            { label: "GVHD: Sửa Draft 3", start: "2026-05-16", end: "2026-05-20", type: 'teacher' },
+            { label: "Draft 4: Nộp GVHD", start: "2026-05-25", end: "2026-05-25", type: 'student' },
+            { label: "GVHD: Sửa Draft 4", start: "2026-05-26", end: "2026-05-30", type: 'teacher' },
+            { label: "Draft 5: Hoàn thiện", start: "2026-06-02", end: "2026-06-02", type: 'student' },
+            { label: "ADMIN: Check Turnitin", start: "2026-06-03", end: "2026-06-04", type: 'admin' },
+            { label: "Sửa bài sau Turnitin", start: "2026-06-05", end: "2026-06-08", type: 'student' },
+            { label: "ADMIN: Đăng ký bảo vệ", start: "2026-06-09", end: "2026-06-13", type: 'admin' },
+            { label: "Chuẩn bị nộp bản cuối", start: "2026-06-14", end: "2026-06-25", type: 'student' },
+            { label: "Nộp quyển chính thức", start: "2026-06-26", end: "2026-06-29", type: 'admin' },
+            { label: "DEADLINE KẾT THÚC", start: "2026-06-30", end: "2026-06-30", type: 'deadline' }
+        ];
 
-<script>
-// ===== MATRIX EFFECT =====
-const matrix = document.getElementById("matrix");
-const ctxM = matrix.getContext("2d");
-matrix.height = window.innerHeight;
-matrix.width = window.innerWidth;
+        // --- CẤU HÌNH GANTT CHART ---
+        const ctx = document.getElementById('ganttChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: taskData.map(t => {
+                    const d = new Date(t.start);
+                    const dateStr = `${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}`;
+                    return `[${dateStr}] ${t.label}`; // Thêm ngày trực tiếp vào nhãn Y
+                }),
+                datasets: [{
+                    data: taskData.map(t => [new Date(t.start), new Date(t.end)]),
+                    backgroundColor: (c) => {
+                        const type = taskData[c.dataIndex].type;
+                        if(type === 'teacher') return '#00d9ff';
+                        if(type === 'admin') return '#ffaa00';
+                        if(type === 'deadline') return '#ff3366';
+                        return '#00ff88';
+                    },
+                    borderRadius: 5,
+                    borderWidth: 1,
+                    borderColor: '#000',
+                    barPercentage: 0.8
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                maintainAspectRatio: false,
+                plugins: { 
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (context) => {
+                                const start = new Date(context.raw[0]).toLocaleDateString('vi-VN');
+                                const end = new Date(context.raw[1]).toLocaleDateString('vi-VN');
+                                return `Thời hạn: ${start} - ${end}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        type: 'time',
+                        time: { unit: 'day', displayFormats: { day: 'dd/MM' } },
+                        min: '2026-04-25',
+                        max: '2026-07-05',
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#00ff88' }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { color: '#fff', font: { family: 'Consolas', size: 12 } }
+                    }
+                }
+            }
+        });
 
-const letters = "01";
-const fontSize = 14;
-const columns = matrix.width / fontSize;
-const drops = Array(Math.floor(columns)).fill(1);
+        // --- CÁC LOGIC HỆ THỐNG KHÁC ---
+        const deadline = new Date("2026-06-30T23:59:59").getTime();
+        const startDay = new Date("2026-04-28").getTime();
 
-function drawMatrix(){
-    ctxM.fillStyle="rgba(0,0,0,0.05)";
-    ctxM.fillRect(0,0,matrix.width,matrix.height);
-    ctxM.fillStyle="#00ff88";
-    ctxM.font=fontSize+"px monospace";
+        function update() {
+            const now = new Date();
+            const nowTime = now.getTime();
+            
+            // Countdown
+            const diff = deadline - nowTime;
+            if(diff > 0) {
+                const d = Math.floor(diff / 86400000);
+                const h = Math.floor((diff % 86400000) / 3600000);
+                const m = Math.floor((diff % 3600000) / 60000);
+                const s = Math.floor((diff % 60000) / 1000);
+                document.getElementById('countdown-timer').innerText = `${d}D : ${h}H : ${m}M : ${s}S`;
+            }
 
-    for(let i=0;i<drops.length;i++){
-        const text = letters[Math.floor(Math.random()*letters.length)];
-        ctxM.fillText(text,i*fontSize,drops[i]*fontSize);
-        if(drops[i]*fontSize > matrix.height && Math.random()>0.975)
-            drops[i]=0;
-        drops[i]++;
-    }
-}
-setInterval(drawMatrix,33);
+            // Progress bar
+            let p = ((nowTime - startDay) / (deadline - startDay)) * 100;
+            p = Math.max(0, Math.min(100, p));
+            document.getElementById('prog-bar').style.width = p + "%";
+            document.getElementById('prog-val').innerText = Math.round(p) + "%";
 
-// ===== TASK DATA =====
-const tasks = [
-    {label:"Draft 1", start:"2026-04-28", end:"2026-04-28"},
-    {label:"Draft 2", start:"2026-05-05", end:"2026-05-05"},
-    {label:"Draft 3", start:"2026-05-15", end:"2026-05-15"},
-    {label:"Draft 4", start:"2026-05-25", end:"2026-05-25"},
-    {label:"Draft 5", start:"2026-06-02", end:"2026-06-02"},
-    {label:"Turnitin", start:"2026-06-03", end:"2026-06-04"},
-    {label:"Final Submission", start:"2026-06-26", end:"2026-06-30"}
-];
-
-// ===== GANTT CHART =====
-new Chart(document.getElementById("ganttChart"),{
-    type:'bar',
-    data:{
-        labels:tasks.map(t=>t.label),
-        datasets:[{
-            data:tasks.map(t=>[new Date(t.start),new Date(t.end)]),
-            backgroundColor:'#00ff88',
-            borderRadius:8
-        }]
-    },
-    options:{
-        indexAxis:'y',
-        animation:{duration:2000},
-        plugins:{legend:{display:false}},
-        scales:{
-            x:{type:'time',ticks:{color:'#00ff88'}},
-            y:{ticks:{color:'#00ff88'}}
+            // Task list UI
+            const list = document.getElementById('task-list-ui');
+            list.innerHTML = "";
+            taskData.forEach(t => {
+                const tS = new Date(t.start).getTime();
+                const tE = new Date(t.end).getTime();
+                const item = document.createElement('div');
+                item.className = 'task-item';
+                if(nowTime > tE) item.classList.add('done');
+                else if(nowTime >= tS && nowTime <= tE) item.classList.add('active');
+                
+                const dateShort = new Date(t.start).toLocaleDateString('vi-VN', {day:'2-digit', month:'2-digit'});
+                item.innerHTML = `<span>${t.label}</span> <span>${dateShort}</span>`;
+                list.appendChild(item);
+            });
         }
-    }
-});
+        setInterval(update, 1000);
+        update();
 
-// ===== COUNTDOWN =====
-const deadline = new Date("2026-06-30T17:00:00");
-function updateCountdown(){
-    const now = new Date();
-    const diff = deadline - now;
-    if(diff<=0){
-        document.getElementById("countdown").innerHTML="⚠ DEADLINE REACHED";
-        return;
-    }
-    const days=Math.floor(diff/(1000*60*60*24));
-    const hours=Math.floor((diff/(1000*60*60))%24);
-    document.getElementById("countdown").innerHTML=
-        `⏱ Còn lại: ${days} ngày ${hours} giờ`;
-}
-setInterval(updateCountdown,1000);
-updateCountdown();
-
-// ===== AUTO PROGRESS =====
-const startDate=new Date("2026-04-28");
-const totalDuration=deadline-startDate;
-
-function updateProgress(){
-    const now=new Date();
-    let percent=((now-startDate)/totalDuration)*100;
-    if(percent<0)percent=0;
-    if(percent>100)percent=100;
-
-    document.getElementById("progressBar").style.width=percent+"%";
-    document.getElementById("progressPercent").innerText=Math.round(percent)+"%";
-
-    // AI Alert when <7 days
-    if((deadline-now)/(1000*60*60*24)<7){
-        document.getElementById("countdown").style.color="red";
-        document.getElementById("countdown").style.textShadow="0 0 20px red";
-    }
-}
-setInterval(updateProgress,60000);
-updateProgress();
-
-// ===== Draft KPI =====
-let completedDrafts=0;
-tasks.forEach(t=>{
-    if(new Date(t.end) < new Date()) completedDrafts++;
-});
-document.getElementById("draftCount").innerText=
-    Math.min(completedDrafts,5);
-
-</script>
+        // Matrix Effect
+        const m = document.getElementById('matrix');
+        const mc = m.getContext('2d');
+        m.width = window.innerWidth; m.height = window.innerHeight;
+        const drops = Array(Math.floor(m.width/15)).fill(1);
+        function drawM() {
+            mc.fillStyle = 'rgba(0,0,0,0.05)'; mc.fillRect(0,0,m.width,m.height);
+            mc.fillStyle = '#00ff88'; mc.font = "15px monospace";
+            drops.forEach((y, i) => {
+                mc.fillText(Math.floor(Math.random()*2), i*15, y*15);
+                if(y*15 > m.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            });
+        }
+        setInterval(drawM, 50);
+    </script>
 </body>
 </html>
